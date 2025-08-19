@@ -179,7 +179,7 @@ const RotatingText = forwardRef((props, ref) => {
           {elements.map((wordObj, wordIndex, array) => {
             const previousCharsCount = array
               .slice(0, wordIndex)
-              .reduce((sum, word) => sum + word.characters.length, 0);
+              .reduce((sum, word: { characters: string[]; needsSpace: boolean }) => sum + word.characters.length, 0);
             return (
               <span
                 key={wordIndex}
@@ -196,7 +196,7 @@ const RotatingText = forwardRef((props, ref) => {
                       delay: getStaggerDelay(
                         previousCharsCount + charIndex,
                         array.reduce(
-                          (sum, word) => sum + word.characters.length,
+                          (sum, word: { characters: string[]; needsSpace: boolean }) => sum + word.characters.length,
                           0
                         )
                       ),

@@ -6,10 +6,9 @@ interface ServiceCardProps {
   imageAlt: string;
   title: string;
   description: string;
-  bgColor: string;
 }
 
-const ServiceCard: React.FC<ServiceCardProps> = ({ imageSrc, imageAlt, title, description, bgColor }) => {
+const ServiceCard: React.FC<ServiceCardProps> = ({ imageSrc, imageAlt, title, description }) => {
   return (
     <div className={`rounded-xl shadow-lg p-6 flex flex-col items-center text-center bg-[#5b1f00]`}>
       <div className="w-32 h-32 mb-4 bg-luminaCardBg rounded-full flex items-center justify-center">
