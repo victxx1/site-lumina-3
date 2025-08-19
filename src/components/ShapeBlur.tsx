@@ -1,5 +1,5 @@
 import { useRef, useEffect } from 'react';
-import * as THREE from 'three';
+import { WebGLRenderer, Scene, OrthographicCamera, PlaneGeometry, ShaderMaterial, Mesh, Vector2, MathUtils } from 'three';
 
 const vertexShader = /* glsl */ `
 varying vec2 v_texcoord;
@@ -135,29 +135,31 @@ const ShapeBlur = ({
   circleSize = 0.3,
   circleEdge = 0.5
 }) => {
-  const mountRef = useRef();
+  const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const mount = mountRef.current;
-    let animationFrameId;
+    if (!mount) return; // Adicionar verificação de nulo
+
+    let animationFrameId: number; // Tipar animationFrameId
     let time = 0, lastTime = 0;
 
-    const vMouse = new THREE.Vector2();
-    const vMouseDamp = new THREE.Vector2();
-    const vResolution = new THREE.Vector2();
+    const vMouse = new Vector2();
+    const vMouseDamp = new Vector2();
+    const vResolution = new Vector2();
 
     let w = 1, h = 1;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera();
+    const scene = new Scene();
+    const camera = new OrthographicCamera();
     camera.position.z = 1;
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true });
+    const renderer = new WebGLRenderer({ alpha: true });
     renderer.setClearColor(0x000000, 0);
     mount.appendChild(renderer.domElement);
 
-    const geo = new THREE.PlaneGeometry(1, 1);
-    const material = new THREE.ShaderMaterial({
+    const geo = new PlaneGeometry(1, 1);
+    const material = new ShaderMaterial({
       vertexShader,
       fragmentShader,
       uniforms: {
@@ -174,19 +176,21 @@ const ShapeBlur = ({
       transparent: true
     });
 
-    const quad = new THREE.Mesh(geo, material);
+    const quad = new Mesh(geo, material);
     scene.add(quad);
 
-    const onPointerMove = (e) => {
+    const onPointerMove = (e: MouseEvent) => {
+      if (!mount) return; // Adicionar verificação de nulo
       const rect = mount.getBoundingClientRect();
       vMouse.set(e.clientX - rect.left, e.clientY - rect.top);
     };
 
-    document.addEventListener('mousemove', onPointerMove);
-    document.addEventListener('pointermove', onPointerMove);
+    document.addEventListener('mousemove', onPointerMove as EventListener);
+    document.addEventListener('pointermove', onPointerMove as EventListener);
 
     const resize = () => {
       const container = mountRef.current;
+      if (!container) return; // Adicionar verificação de nulo
       w = container.clientWidth;
       h = container.clientHeight;
       const dpr = Math.min(window.devicePixelRatio, 2);
@@ -216,8 +220,8 @@ const ShapeBlur = ({
       const dt = time - lastTime;
       lastTime = time;
 
-      ['x', 'y'].forEach(k => {
-        vMouseDamp[k] = THREE.MathUtils.damp(vMouseDamp[k], vMouse[k], 8, dt);
+      ['x', 'y'].forEach((k: 'x' | 'y') => {
+        vMouseDamp[k] = MathUtils.damp(vMouseDamp[k], vMouse[k], 8, dt);
       });
 
       renderer.render(scene, camera);
@@ -229,9 +233,11 @@ const ShapeBlur = ({
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', resize);
       if (ro) ro.disconnect();
-      document.removeEventListener('mousemove', onPointerMove);
-      document.removeEventListener('pointermove', onPointerMove);
-      mount.removeChild(renderer.domElement);
+      document.removeEventListener('mousemove', onPointerMove as EventListener);
+      document.removeEventListener('pointermove', onPointerMove as EventListener);
+      if (mount && renderer.domElement) {
+        mount.removeChild(renderer.domElement);
+      }
       renderer.dispose();
     };
   }, [

@@ -30,21 +30,18 @@ const Services: React.FC = () => {
           imageAlt="Símbolo 1"
           title="Automação Inteligente"
           description="Na Lumina, desenvolvemos soluções de automação baseadas em inteligência artificial para otimizar seus processos de negócio."
-          bgColor="bg-luminaAccentBrown"
         />
         <ServiceCard
           imageSrc="/assets/simbolo 2.png"
           imageAlt="Símbolo 2"
           title="Agentes de IA Personalizados"
           description="Criamos agentes de IA sob medida para as necessidades específicas da sua empresa."
-          bgColor="bg-luminaAccentBrown"
         />
         <ServiceCard
           imageSrc="/assets/simbolo3.png"
           imageAlt="Símbolo 3"
           title="Otimização de Processos"
           description="Nossos sistemas aprendem e se adaptam, garantindo eficiência máxima e resultados consistentemente na otimização de processos."
-          bgColor="bg-luminaAccentBrown"
         />
       </div>
     </Section>
